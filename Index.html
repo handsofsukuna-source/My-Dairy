@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Noida Story — Digital Diary</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-1: #ffeaf7;
+      --bg-2: #e5f6ff;
+      --bg-3: #eafbe7;
+      --accent: #ff8fb1;
+      --muted: #857d8f;
+      --card: #ffffff;
+      --shadow: rgba(80, 80, 80, 0.1);
+      --qr-border: #ffd6e8;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Quicksand", sans-serif;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      max-width: 1000px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffb6c1, #b19cd9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Baloo 2", cursive;
+      font-weight: 700;
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 6px 20px var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Baloo 2", cursive;
+      font-size: 22px;
+      color: var(--accent);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-family: "Quicksand";
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: transform 0.1s;
+      color: var(--accent);
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .title-area {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 18px;
+      font-family: "Baloo 2";
+      font-size: 20px;
+      color: var(--accent);
+      text-align: center;
+      box-shadow: 0 6px 20px var(--shadow);
+      margin-bottom: 20px;
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 6px 16px var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); }
+
+    .media {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff4fb;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media img, .media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--accent);
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qr {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      background: white;
+      border: 3px dashed var(--qr-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">ND</div>
+      <div>
+        <h1>My Noida Story</h1>
+        <p class="lead">A digital diary • lofi pastel vibes 🌸</p>
+      </div>
+    </div>
+    <button class="btn" id="genQR">Generate QR</button>
+  </header>
+
+  <div class="title-area">Welcome to my Digital Diary (20 memories)</div>
+
+  <section class="grid" id="grid"></section>
+
+  <footer>Made with pastel love 💕 | Autoplay works best for muted videos</footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const BASE_URL = null; // set later to your GitHub Pages URL
+    const ITEMS = 20;
+
+    const grid = document.getElementById("grid");
+
+    function getBase() {
+      if (BASE_URL) return BASE_URL;
+      return window.location.origin + window.location.pathname;
+    }
+    function qrLink(n) { return getBase() + "?item=" + n; }
+
+    function makeCard(n) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.item = n;
+
+      const media = document.createElement("div");
+      media.className = "media";
+      const img = document.createElement("img");
+      img.src = `https://placehold.co/400x300/ffeaf7/e95f8f?text=Item+${n}`;
+      media.appendChild(img);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = `<div><div class="title">Item ${n}</div><div class="sub">Placeholder</div></div>`;
+
+      const qr = document.createElement("div");
+      qr.className = "qr";
+      qr.id = "qr-" + n;
+      meta.appendChild(qr);
+
+      card.appendChild(media);
+      card.appendChild(meta);
+      return card;
+    }
+
+    function render() {
+      for (let i = 1; i <= ITEMS; i++) {
+        grid.appendChild(makeCard(i));
+      }
+    }
+
+    function genQRs() {
+      for (let i = 1; i <= ITEMS; i++) {
+        const qrBox = document.getElementById("qr-" + i);
+        qrBox.innerHTML = "";
+        new QRCode(qrBox, {
+          text: qrLink(i),
+          width: 70,
+          height: 70,
+          colorDark: "#555",
+          colorLight: "#fff",
+        });
+      }
+    }
+
+    render();
+    genQRs();
+    document.getElementById("genQR").addEventListener("click", genQRs);
+  </script>
+</body>
+</html>
